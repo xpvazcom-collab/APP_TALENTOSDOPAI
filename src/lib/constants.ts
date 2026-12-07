@@ -37,7 +37,7 @@ export const REPORT_LABEL = (k: string) => REPORT_CATEGORIES.find((x) => x.key =
  * É o link que aparece azul e clicável no WhatsApp: abre uma página com o código, o botão para baixar o app
  * e o botão para abrir o convite direto no app. Troque pelo endereço onde você publicar a pasta site/.
  */
-export const SITE_URL = 'https://talentosdopai.netlify.app';
+export const SITE_URL = 'https://talentosdopai.com.br';
 
 // Links públicos exigidos pela Apple e pelo Google (páginas da pasta site/)
 export const PRIVACY_URL = `${SITE_URL}/privacidade/`;
