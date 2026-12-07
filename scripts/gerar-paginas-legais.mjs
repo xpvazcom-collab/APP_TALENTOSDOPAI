@@ -89,7 +89,7 @@ const pages = [
   ['diretrizes', 'Regras de convivência', [versionLine], [L.TERMS.find((x) => x.title.startsWith('8.')), L.TERMS.find((x) => x.title.startsWith('9.')), L.TERMS.find((x) => x.title.startsWith('10.'))]],
   ['profissional-fundador', 'Programa Profissional Fundador', [versionLine, L.DRAFT_NOTICE], [S('Como funciona', L.FOUNDER_TEXT), L.TERMS.find((x) => x.title.startsWith('16.'))]],
   ['seguranca', 'Segurança', [versionLine], [L.TERMS.find((x) => x.title.startsWith('12.')), S('Contrate com segurança', L.SAFETY_TEXT)]],
-  ['suporte', 'Suporte', [versionLine], [S('Atendimento', ['No aplicativo: Conta › Fale conosco (assistente virtual 24 horas e mensagem para a equipe).', 'E-mail: talentosdopai@gmail.com.', 'Denúncias, inclusive de quem não tem conta: página Denúncias.', 'Exclusão da conta: página Excluir conta.', 'XPVAZ TECH HUB · CNPJ 53.675.210/0001-46 · Avenida Portugal, nº 1148, Edifício Órion Business, sala 2501, Setor Marista, Goiânia – GO.'])]],
+  ['suporte', 'Suporte', [versionLine], [S('Atendimento', ['No aplicativo: Conta › Fale conosco (assistente virtual 24 horas e mensagem para a equipe).', 'E-mail: talentosdopai@gmail.com.', 'Denúncias, inclusive de quem não tem conta: página Denúncias.', 'Exclusão da conta: página Excluir conta.', 'Atendimento exclusivamente on-line. XPVAZ TECH HUB · CNPJ 53.675.210/0001-46 · Goiânia-GO.'])]],
 ];
 for (const [path, title, intro, sections] of pages) {
   const depth = path.split('/').length;

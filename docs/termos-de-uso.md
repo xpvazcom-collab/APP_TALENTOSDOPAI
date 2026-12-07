@@ -2,15 +2,15 @@
 
 *Modelo para revisão jurídica antes de publicar.*
 
-Versão 2026-12.3: minuta pendente de validação jurídica profissional.
+Versão 2026-12.4: minuta pendente de validação jurídica profissional.
 
-Versão 2026-12.3 · Última atualização: 4 de dezembro de 2026
+Versão 2026-12.4 · Última atualização: 6 de dezembro de 2026
 
 Responsável: XPVAZ TECH HUB
 
 CNPJ: 53.675.210/0001-46
 
-Endereço: Avenida Portugal, nº 1148, Edifício Órion Business, sala 2501, Setor Marista, Goiânia – GO, Brasil.
+Atendimento: exclusivamente on-line, pelo aplicativo (Conta › Fale conosco) e pelo e-mail talentosdopai@gmail.com.
 
 Contato: talentosdopai@gmail.com
 

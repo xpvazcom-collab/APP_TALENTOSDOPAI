@@ -1,15 +1,15 @@
 // ARQUIVO GERADO por scripts/montar-textos-legais.py — não edite à mão.
-// Base: versão consolidada 2026-12.2 (docs/legal/fonte-*.txt) + ajustes aprovados da 2026-12.3
-// (lista em docs/legal/alteracoes-2026-12.3.md). Minuta pendente de validação profissional.
+// Base: versão consolidada 2026-12.2 (docs/legal/fonte-*.txt) + ajustes aprovados da 2026-12.3 e 2026-12.4
+// (lista em docs/legal/alteracoes-2026-12.4.md). Minuta pendente de validação profissional.
 
 export type LegalSection = { title: string; body: string[]; highlight?: boolean };
 
-export const LEGAL_VERSION = "2026-12.3";
-export const LEGAL_UPDATED = "4 de dezembro de 2026";
+export const LEGAL_VERSION = "2026-12.4";
+export const LEGAL_UPDATED = "6 de dezembro de 2026";
 export const TERMS_HEADER: string[] = [
   "Responsável: XPVAZ TECH HUB",
   "CNPJ: 53.675.210/0001-46",
-  "Endereço: Avenida Portugal, nº 1148, Edifício Órion Business, sala 2501, Setor Marista, Goiânia – GO, Brasil.",
+  "Atendimento: exclusivamente on-line, pelo aplicativo (Conta › Fale conosco) e pelo e-mail talentosdopai@gmail.com.",
   "Contato: talentosdopai@gmail.com",
   "AVISO IMPORTANTE",
   "O Talentos do Pai é uma plataforma de divulgação profissional e aproximação entre pessoas. Não participa das negociações, contratações, pagamentos ou execução dos serviços anunciados.",
@@ -408,7 +408,7 @@ export const PRIVACY_HEADER: string[] = [
   "IDENTIFICAÇÃO DO CONTROLADOR",
   "Controlador: XPVAZ TECH HUB",
   "CNPJ: 53.675.210/0001-46",
-  "Endereço: Avenida Portugal, nº 1148, Edifício Órion Business, sala 2501, Setor Marista, Goiânia – GO, Brasil.",
+  "Atendimento: exclusivamente on-line, pelo aplicativo (Conta › Fale conosco) e pelo e-mail talentosdopai@gmail.com.",
   "Encarregado de proteção de dados: Silvano Vaz",
   "Canal de privacidade: talentosdopai@gmail.com"
 ];
@@ -866,7 +866,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "Para dúvidas, solicitações, reclamações ou exercício dos direitos relacionados à proteção de dados pessoais:",
       "XPVAZ TECH HUB",
       "CNPJ: 53.675.210/0001-46.",
-      "Endereço: Avenida Portugal, nº 1148, Edifício Órion Business, sala 2501, Setor Marista, Goiânia – GO, Brasil.",
+      "Atendimento: exclusivamente on-line, pelo aplicativo (Conta › Fale conosco) e pelo e-mail talentosdopai@gmail.com.",
       "Encarregado de proteção de dados: Silvano Vaz.",
       "E-mail: talentosdopai@gmail.com.",
       "Aplicativo: Conta › Fale conosco."
@@ -874,5 +874,5 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   }
 ];
 /** SHA-256 do texto exato, gravado junto de cada aceite (prova de qual texto foi aceito). */
-export const TERMS_HASH = "89b43de5a68112ee99aa4f70f9b032354f7a014b09a32d756be90c581a973cd1";
-export const PRIVACY_HASH = "0abc2a460c1b083279938fd76a95dfa2b380a7b997ea92457724b1fa15942898";
+export const TERMS_HASH = "0ff893bd4608a4d2cd68073c146c66b57fa957da5ab53137e90348ffbefd4c8e";
+export const PRIVACY_HASH = "6e107bb09b79c1deed91f87b0f61da6eddea7a1d775c5e9c6f7e20cd7d7038e3";

@@ -11,8 +11,8 @@ import hashlib, json, re, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'docs' / 'legal'
-VERSION = '2026-12.3'
-UPDATED = '4 de dezembro de 2026'
+VERSION = '2026-12.4'
+UPDATED = '6 de dezembro de 2026'
 
 HEAD_RE = re.compile(r'^(\d+)\. [A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9 ,—\-]+$')
 
@@ -257,6 +257,15 @@ log('Política', '19.3', 'complementado com o mecanismo implementado')
 
 HIGHLIGHT_P = set()
 
+# 2026-12.4: atendimento só virtual — sai o endereço físico, fica o canal on-line
+ATENDE = 'Atendimento: exclusivamente on-line, pelo aplicativo (Conta › Fale conosco) e pelo e-mail talentosdopai@gmail.com.'
+def sem_endereco(linhas):
+    return [ATENDE if l.startswith('Endereço: Avenida Portugal') else l for l in linhas]
+t_header = sem_endereco(t_header); p_header = sem_endereco(p_header)
+for _s in T + P:
+    _s['body'] = sem_endereco(_s['body'])
+log('Termos e Política', 'cabeçalho e contato', 'endereço físico substituído por atendimento exclusivamente on-line (2026-12.4)')
+
 
 def emit(sections, highlight):
     return [{'title': s['title'], 'body': s['body'], **({'highlight': True} if s['n'] in highlight else {})} for s in sections]
@@ -274,8 +283,8 @@ def digest(header, sections):
 
 
 out = f"""// ARQUIVO GERADO por scripts/montar-textos-legais.py — não edite à mão.
-// Base: versão consolidada 2026-12.2 (docs/legal/fonte-*.txt) + ajustes aprovados da 2026-12.3
-// (lista em docs/legal/alteracoes-2026-12.3.md). Minuta pendente de validação profissional.
+// Base: versão consolidada 2026-12.2 (docs/legal/fonte-*.txt) + ajustes aprovados da 2026-12.3 e 2026-12.4
+// (lista em docs/legal/alteracoes-2026-12.4.md). Minuta pendente de validação profissional.
 
 export type LegalSection = {{ title: string; body: string[]; highlight?: boolean }};
 
@@ -291,12 +300,12 @@ export const PRIVACY_HASH = {json.dumps(digest(p_header, privacy))};
 """
 (ROOT / 'src' / 'lib' / 'legalTexts.ts').write_text(out, encoding='utf-8')
 
-md = ['# Alterações da versão 2026-12.3 sobre a 2026-12.2', '',
+md = ['# Alterações da versão 2026-12.4 sobre a 2026-12.2', '',
       'Base integral: versão consolidada 2026-12.2. Nenhuma cláusula foi retirada. Ajustes:', '',
       '| Documento | Item | Alteração |', '| --- | --- | --- |']
 md += [f'| {d} | {i} | {w} |' for d, i, w in changes]
 md += ['', 'Cláusulas exibidas em destaque na tela de aceite (art. 54, § 4º, do CDC): Termos, itens '
        + ', '.join(str(n) for n in sorted(HIGHLIGHT_T)) + '.', '',
        f'SHA-256 dos Termos: `{digest(t_header, terms)}`', '', f'SHA-256 da Política: `{digest(p_header, privacy)}`', '']
-(SRC / 'alteracoes-2026-12.3.md').write_text('\n'.join(md), encoding='utf-8')
+(SRC / 'alteracoes-2026-12.4.md').write_text('\n'.join(md), encoding='utf-8')
 print('Termos:', len(terms), 'seções; Política:', len(privacy), 'seções;', len(changes), 'ajustes')
