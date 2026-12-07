@@ -61,7 +61,7 @@ jobs:
           rm -rf backup "talentos-do-pai-backup-$DATA.tar.gz"
           ls -lh talentos-do-pai-backup-*.tar.gz.gpg
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: backup-${{ github.run_number }}
           path: talentos-do-pai-backup-*.tar.gz.gpg
