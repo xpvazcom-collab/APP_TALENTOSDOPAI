@@ -37,7 +37,7 @@ jobs:
           supabase db dump --db-url "$DB_URL" -f backup/banco/2-estrutura.sql
           supabase db dump --db-url "$DB_URL" -f backup/banco/3-dados.sql --use-copy --data-only
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
