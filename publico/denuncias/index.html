@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>Denúncias · Talentos do Pai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../estilo.css" />
+</head>
+<body>
+  <main class="texto">
+    <a href="../"><img class="logo pequeno" src="../logo.jpg" alt="Talentos do Pai" /></a>
+    <h1>Denúncias</h1>
+    <p>Versão 2026-12.3 · Última atualização: 4 de dezembro de 2026</p>
+    <p>Qualquer pessoa, com ou sem conta, pode denunciar aqui: imagem íntima divulgada sem autorização, conteúdo envolvendo criança ou adolescente, golpe, perfil falso ou uso indevido do nome do Talentos do Pai.</p>
+    <p>Casos graves saem do ar na hora, até a análise de um administrador. Você recebe um número de protocolo. Se houver crime, procure também a polícia.</p>
+
+    <form id="den" class="form">
+      <label>Seu nome<input name="nome" required maxlength="80" /></label>
+      <label>E-mail ou telefone para resposta<input name="contato" required maxlength="120" /></label>
+      <label>Motivo<select name="categoria"><option value="conteudo_intimo">Imagem íntima ou de nudez sem autorização</option><option value="menor">Envolve criança ou adolescente</option><option value="crime_grave">Crime grave (ódio, violência, ameaça)</option><option value="golpe">Golpe ou tentativa de fraude</option><option value="falso">Perfil falso ou uso do nome da plataforma</option><option value="ofensa">Conteúdo ofensivo</option><option value="outro">Outro motivo</option></select></label>
+      <label>Perfil ou link (se souber)<input name="link" maxlength="300" /></label>
+      <label>O que aconteceu<textarea name="descricao" required minlength="10" maxlength="1000" rows="5"></textarea></label>
+      <button type="submit">Enviar denúncia</button>
+      <p id="den-msg" class="pequeno"></p>
+    </form>
+    <script>
+    document.getElementById('den').onsubmit = async function (e) {
+      e.preventDefault();
+      var f = new FormData(this), msg = document.getElementById('den-msg'), cfg = window.TDP || {};
+      if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) {
+        location.href = 'mailto:' + (cfg.email || 'talentosdopai@gmail.com') + '?subject=' + encodeURIComponent('Denúncia: ' + f.get('categoria')) +
+          '&body=' + encodeURIComponent('Nome: ' + f.get('nome') + '
+Contato: ' + f.get('contato') + '
+Link: ' + f.get('link') + '
+
+' + f.get('descricao'));
+        return;
+      }
+      msg.textContent = 'Enviando…';
+      var r = await fetch(cfg.supabaseUrl + '/rest/v1/rpc/public_report', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: cfg.supabaseAnonKey, Authorization: 'Bearer ' + cfg.supabaseAnonKey },
+        body: JSON.stringify({ p_name: f.get('nome'), p_contact: f.get('contato'), p_category: f.get('categoria'), p_description: f.get('descricao'), p_link: f.get('link') }) });
+      var d = await r.json().catch(function () { return {}; });
+      msg.textContent = r.ok ? 'Denúncia registrada. Protocolo ' + d.protocol + '. Guarde este número.' : (d.message || 'Não foi possível enviar. Escreva para talentosdopai@gmail.com.');
+      if (r.ok) this.reset();
+    };
+    </script>
+  </main>
+  <footer id="rodape"></footer>
+  <script src="../config.js"></script>
+  <script src="../rodape.js"></script>
+</body>
+</html>

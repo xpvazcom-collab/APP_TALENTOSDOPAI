@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>Excluir conta · Talentos do Pai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../estilo.css" />
+  <script src="../config.js"></script>
+</head>
+<body>
+  <main class="texto">
+    <a href="../"><img class="logo pequeno" src="../logo.jpg" alt="Talentos do Pai" /></a>
+    <h1>Excluir a sua conta</h1>
+    <p>Você pode pedir a exclusão da sua conta do Talentos do Pai a qualquer momento. Apagamos o seu cadastro, perfil profissional, fotos, banners, avaliações, favoritos e convites em até 15 dias.</p>
+    <h2>Pelo aplicativo</h2>
+    <p>Abra o app, toque na aba <b>Conta</b> e depois em <b>Pedir exclusão da conta</b>.</p>
+    <h2>Sem o aplicativo</h2>
+    <p>Envie um e-mail para <a id="mail" href="#">talentosdopai@gmail.com</a> com o assunto <b>Excluir minha conta</b>, informando o nome e o celular usados no cadastro. Para sua segurança, podemos confirmar o pedido pelo WhatsApp desse celular.</p>
+    <a class="btn prim" id="botao" href="#">Escrever o e-mail de exclusão</a>
+    <h2>O que fica guardado</h2>
+    <p>Registros de acesso exigidos pelo Marco Civil da Internet (art. 15) ficam guardados por 6 meses e depois são apagados. O histórico das ações dos administradores é mantido para auditoria.</p>
+  </main>
+  <footer id="rodape"></footer>
+  <script src="../rodape.js"></script>
+  <script>
+    (function () {
+      var email = (window.TDP && window.TDP.email) || 'talentosdopai@gmail.com';
+      var href = 'mailto:' + email + '?subject=' + encodeURIComponent('Excluir minha conta') + '&body=' + encodeURIComponent('Nome:\nCelular cadastrado (com DDD):\n\nPeço a exclusão da minha conta do Talentos do Pai.');
+      document.getElementById('mail').href = href;
+      document.getElementById('mail').textContent = email;
+      document.getElementById('botao').href = href;
+    })();
+  </script>
+</body>
+</html>

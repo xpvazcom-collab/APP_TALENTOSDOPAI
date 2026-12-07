@@ -21,7 +21,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npx expo export -p web --output-dir dist-web
-      - run: cp deploy/nginx.conf dist-web/nginx.conf
+      - run: cp deploy/nginx.conf dist-web/nginx.conf && cp -r publico dist-web/_publico
       - name: Publicar no ramo web
         run: |
           cd dist-web
