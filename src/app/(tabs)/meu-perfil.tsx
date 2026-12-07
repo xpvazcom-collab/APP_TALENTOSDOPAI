@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PageTop } from '../../components/HeaderLogo';
 import { Avatar, ProfessionalCard } from '../../components/ProfessionalCard';
+import { BannerMaker } from '../../components/BannerMaker';
 import { Button, Chip, Field, Notice, SectionTitle } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { shareOnWhatsApp } from '../../lib/invite';
@@ -113,6 +114,7 @@ export default function MyProfile() {
   const [form, setForm] = useState<Form>(emptyForm());
   const [photo, setPhoto] = useState<ImageSlot | null>(null);
   const [banners, setBanners] = useState<ImageSlot[]>([]);
+  const [criarBanner, setCriarBanner] = useState(false);
   const [serviceDraft, setServiceDraft] = useState('');
   // endereço pelo CEP (ou CEP pela rua)
   // regra de publicidade da categoria (ex.: advocacia não anuncia desconto — Provimento 205/2021 da OAB)
@@ -634,11 +636,24 @@ export default function MyProfile() {
                   </View>
                 ))}
                 {banners.length < MAX_BANNERS && (
-                  <Pressable onPress={addBanner} style={[styles.banner, styles.addBanner, { borderColor: c.border }]}>
-                    <Ionicons name="images-outline" size={24} color={c.accent} />
-                    <Text style={[type.caption, { color: c.accent }]}>Adicionar banner</Text>
-                  </Pressable>
+                  <View style={{ flexDirection: 'row', gap: space(1) }}>
+                    <Pressable onPress={addBanner} style={[styles.banner, styles.addBanner, { borderColor: c.border, flex: 1, width: undefined }]}>
+                      <Ionicons name="images-outline" size={24} color={c.accent} />
+                      <Text style={[type.caption, { color: c.accent }]}>Enviar imagem pronta</Text>
+                    </Pressable>
+                    <Pressable onPress={() => setCriarBanner(true)} style={[styles.banner, styles.addBanner, { borderColor: c.accent, flex: 1, width: undefined }]} accessibilityRole="button">
+                      <Ionicons name="color-wand-outline" size={24} color={c.accent} />
+                      <Text style={[type.caption, { color: c.accent }]}>Criar banner com uma frase</Text>
+                    </Pressable>
+                  </View>
                 )}
+                <BannerMaker
+                  visible={criarBanner}
+                  onClose={() => setCriarBanner(false)}
+                  onDone={(img) => setBanners((b) => (b.length < MAX_BANNERS ? [...b, { picked: img, url: img.uri }] : b))}
+                  profissao={form.profession || form.specialty || ''}
+                  cidade={form.city}
+                />
                 <Text style={[type.caption, { color: c.textMuted, fontFamily: font.regular }]}>
                   Propaganda do seu trabalho, loja ou serviço, no topo do seu perfil. Tamanho ideal: {IMAGE_SPECS.banner.ideal} (proporção{' '}
                   {IMAGE_SPECS.banner.ratio}), JPG ou PNG. Deixe textos e logotipo no centro: as bordas podem ser cortadas em telas
