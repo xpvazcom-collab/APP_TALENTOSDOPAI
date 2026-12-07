@@ -1,0 +1,32 @@
+# Gera a versão do app para navegador (app.talentosdopai.com.br) a cada mudança no código
+# e guarda o resultado no ramo "web". O servidor da Hostinger busca esse ramo sozinho a cada 5 minutos.
+name: App no navegador
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: site-web, cancel-in-progress: true }
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    env:
+      # chaves públicas (as mesmas que vão dentro do app no celular)
+      EXPO_PUBLIC_SUPABASE_URL: https://cpqhuyfsuqcqdpyjdsoi.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_21fRAhEoZzBwZDHxPdh02A_TyJRXRO_
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx expo export -p web --output-dir dist-web
+      - run: cp deploy/nginx.conf dist-web/nginx.conf
+      - name: Publicar no ramo web
+        run: |
+          cd dist-web
+          git init -q -b web
+          git config user.name "App no navegador"
+          git config user.email "actions@github.com"
+          git add -A && git commit -qm "Versão web de ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" web

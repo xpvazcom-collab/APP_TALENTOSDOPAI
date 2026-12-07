@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>Semeie · Talentos do Pai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../estilo.css" />
+  <script src="../config.js"></script>
+</head>
+<body>
+  <main>
+    <a href="../"><img class="logo pequeno" src="../logo.jpg" alt="Talentos do Pai" style="align-self:center" /></a>
+    <h1>Semeie oportunidades. Ajude talentos a prosperar.</h1>
+    <p>O Talentos do Pai nasceu para conectar pessoas, valorizar profissionais e gerar novas oportunidades.</p>
+    <p>Seu apoio voluntário contribui para a manutenção, segurança, desenvolvimento e expansão desta plataforma, permitindo que mais pessoas sejam alcançadas.</p>
+    <p>A contribuição é destinada à XPVAZ TECH HUB, responsável pelo desenvolvimento do Talentos do Pai.</p>
+    <p>Contribuir é uma escolha livre e não oferece privilégios, vantagens profissionais ou acesso a funcionalidades exclusivas. O apoio não constitui oferta religiosa, investimento financeiro ou participação nos resultados da empresa.</p>
+    <p>Sua contribuição pode ajudar a transformar conexões em oportunidades.</p>
+    <div class="card">
+      <small>Quem recebe</small>
+      <p style="color:var(--texto);font-weight:600">XPVAZ TECH HUB · CNPJ 53.675.210/0001-46</p>
+      <small>Sua contribuição é opcional, e o seu acesso ao app segue nas mesmas condições.</small>
+    </div>
+    <div class="valores" id="valores"></div>
+    <input class="campo oculto" id="outro" inputmode="decimal" placeholder="Outro valor (ex.: 30,00)" />
+    <button class="btn prim" id="copiar">Apoiar este projeto (copiar Pix)</button>
+    <a class="btn" href="../">Agora não</a>
+    <small id="dica">Toque no valor e o código Pix já é copiado. Abra o app do seu banco, escolha Pix › Copia e cola e confirme.</small>
+  </main>
+  <footer id="rodape"></footer>
+  <script src="../rodape.js"></script>
+  <script>
+    (function () {
+      var cfg = window.TDP || {};
+      function field(id, v) { return id + String(v.length).padStart(2, '0') + v; }
+      function clean(s, max) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9 ]/g, '').toUpperCase().slice(0, max); }
+      function crc16(p) {
+        var crc = 0xffff;
+        for (var i = 0; i < p.length; i++) { crc ^= p.charCodeAt(i) << 8; for (var j = 0; j < 8; j++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff; }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+      }
+      function pix(amount) {
+        var acc = field('00', 'br.gov.bcb.pix') + field('01', cfg.pixKey) + field('02', clean('Semeie Talentos do Pai', 40));
+        var p = field('00', '01') + field('26', acc) + field('52', '0000') + field('53', '986') + (amount > 0 ? field('54', amount.toFixed(2)) : '') +
+          field('58', 'BR') + field('59', clean(cfg.pixName, 25)) + field('60', clean(cfg.pixCity, 15)) + field('62', field('05', '***')) + '6304';
+        return p + crc16(p);
+      }
+      var valor = 25, btn = document.getElementById('copiar'), outro = document.getElementById('outro'), box = document.getElementById('valores');
+      function copy(v) {
+        if (!(v >= 1)) { btn.textContent = 'Digite o valor'; return; }
+        var code = pix(v), done = function () { btn.textContent = 'Código copiado ✓ (R$ ' + v.toFixed(2).replace('.', ',') + ')'; setTimeout(function () { btn.textContent = 'Apoiar este projeto (copiar Pix)'; }, 3000); };
+        if (navigator.clipboard) navigator.clipboard.writeText(code).then(done, function () { prompt('Copie o código Pix:', code); });
+        else prompt('Copie o código Pix:', code);
+      }
+      [10, 25, 50, 100, 'Outro valor'].forEach(function (v) {
+        var b = document.createElement('button');
+        b.textContent = typeof v === 'number' ? 'R$ ' + v : v;
+        b.onclick = function () {
+          [].forEach.call(box.children, function (x) { x.classList.remove('on'); });
+          b.classList.add('on');
+          if (typeof v === 'number') { valor = v; outro.classList.add('oculto'); copy(v); }
+          else { valor = 0; outro.classList.remove('oculto'); outro.focus(); }
+        };
+        if (v === 25) b.classList.add('on');
+        box.appendChild(b);
+      });
+      btn.onclick = function () { copy(valor || Number((outro.value || '').replace(/\./g, '').replace(',', '.'))); };
+    })();
+  </script>
+</body>
+</html>

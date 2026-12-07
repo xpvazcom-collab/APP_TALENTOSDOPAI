@@ -1,0 +1,35 @@
+# Verificação automática de segurança do código (CodeQL, do GitHub) e das bibliotecas (npm audit).
+# Roda a cada envio para o GitHub e toda segunda-feira. Os alertas aparecem em Security › Code scanning.
+name: Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+      - uses: github/codeql-action/analyze@v3
+
+  bibliotecas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Falhas conhecidas nas bibliotecas (graves e críticas)
+        run: npm audit --omit=dev --audit-level=high

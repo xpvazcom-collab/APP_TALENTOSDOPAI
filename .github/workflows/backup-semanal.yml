@@ -1,0 +1,68 @@
+# Backup semanal do Talentos do Pai
+# Todo domingo às 3h (horário de Brasília) copia o banco de dados (papéis, estrutura e dados) e as fotos/banners,
+# e guarda o pacote por 90 dias em Actions › Backup semanal › Artifacts.
+# Também dá para rodar na hora: Actions › Backup semanal › Run workflow.
+#
+# Configure uma vez em Settings › Secrets and variables › Actions:
+#   SUPABASE_DB_URL       string de conexão do banco (Supabase › Connect › Session pooler), com a senha
+#   SUPABASE_URL          endereço do projeto (https://xxxx.supabase.co)
+#   SUPABASE_SERVICE_KEY  chave service_role (Supabase › Project Settings › API) — nunca coloque no app
+#   BACKUP_PASSWORD       senha forte para criptografar o backup (guarde-a num lugar seguro: sem ela o backup não abre)
+#
+# Para abrir um backup no computador:  gpg --decrypt talentos-do-pai-backup-AAAA-MM-DD.tar.gz.gpg > backup.tar.gz
+name: Backup semanal
+
+on:
+  schedule:
+    - cron: '0 6 * * 0'   # domingo 06:00 UTC = 03:00 em Brasília
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Copiar o banco de dados
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          mkdir -p backup/banco
+          supabase db dump --db-url "$DB_URL" -f backup/banco/1-papeis.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/banco/2-estrutura.sql
+          supabase db dump --db-url "$DB_URL" -f backup/banco/3-dados.sql --use-copy --data-only
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Copiar fotos e banners
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: |
+          npm install --no-save @supabase/supabase-js@2
+          node scripts/backup-fotos.mjs backup/fotos
+
+      - name: Empacotar e criptografar (AES-256)
+        env:
+          BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+        run: |
+          if [ -z "$BACKUP_PASSWORD" ]; then echo "Configure o segredo BACKUP_PASSWORD"; exit 1; fi
+          DATA=$(date -u +%Y-%m-%d)
+          tar -czf "talentos-do-pai-backup-$DATA.tar.gz" backup
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSWORD" \
+              --symmetric --cipher-algo AES256 "talentos-do-pai-backup-$DATA.tar.gz"
+          rm -rf backup "talentos-do-pai-backup-$DATA.tar.gz"
+          ls -lh talentos-do-pai-backup-*.tar.gz.gpg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_number }}
+          path: talentos-do-pai-backup-*.tar.gz.gpg
+          retention-days: 90

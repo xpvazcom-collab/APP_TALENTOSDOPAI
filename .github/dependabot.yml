@@ -1,0 +1,13 @@
+# Avisa (com um pedido de atualização) quando alguma biblioteca do app tiver correção de segurança.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    labels: [seguranca]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

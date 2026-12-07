@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Talentos do Pai · Painel</title>
+<link rel="icon" href="../assets/favicon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root { --bg:#F8F4E9; --surface:#F0E9DA; --text:#1F3A2A; --muted:#5F6F63; --border:#E8DCC6; --accent:#2E5B3F; --accent-soft:#E6EDE3; --gold:#D4AF7A; --danger:#D6336C; --ok:#2F9E44; --warn:#B7791F; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0F1612; --surface:#18221C; --text:#F1EEE4; --muted:#A3ADA2; --border:#2C3A31; --accent:#A9CDB1; --accent-soft:#22392C; --gold:#D4AF7A; --danger:#F06595; --ok:#51CF66; --warn:#F2B544; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Montserrat, system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 26px; margin: 0; letter-spacing:-.2px }
+  .muted { color: var(--muted); }
+  .pill { display:inline-block; font-size:12px; padding:1px 8px; border-radius:999px; background: var(--accent-soft); color: var(--accent); margin-left:6px; }
+  .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+  .between { justify-content: space-between; }
+  input, select, textarea { font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid transparent; border-radius: 12px; padding: 12px 14px; width: 100%; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 11px 16px; cursor: pointer; background: var(--accent); color: var(--bg); }
+  button.secondary { background: var(--surface); color: var(--text); }
+  button.danger { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+  button.ok { background: var(--ok); }
+  button:disabled { opacity: .5; cursor: default; }
+  .tabs { display:flex; gap:8px; margin: 24px 0 16px; overflow-x:auto; }
+  .tab { background: var(--surface); color: var(--text); white-space: nowrap; }
+  .tab.active { background: var(--accent); color: #fff; }
+  .badge { display:inline-block; min-width:20px; padding: 0 6px; border-radius: 999px; background: rgba(255,255,255,.25); margin-left:6px; font-size:12px; line-height:20px; text-align:center; }
+  .tab:not(.active) .badge { background: var(--accent-soft); color: var(--accent); }
+  .card { border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .pro { display:grid; grid-template-columns: 72px 1fr; gap: 16px; }
+  .avatar { width:72px; height:72px; border-radius:50%; object-fit:cover; background: var(--surface); }
+  .banners { display:flex; gap:8px; margin-top: 10px; overflow-x:auto; }
+  .banners img { height: 72px; aspect-ratio: 3; object-fit: cover; border-radius: 10px; background: var(--surface); }
+  .chips span { display:inline-block; background: var(--surface); border-radius: 999px; padding: 4px 10px; margin: 4px 4px 0 0; font-size: 13px; }
+  .empty { text-align:center; padding: 48px 16px; color: var(--muted); }
+  .login { max-width: 380px; margin: 12vh auto; display:grid; gap: 14px; }
+  .err { color: var(--danger); font-size: 14px; min-height: 18px; }
+  .grid2 { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .pro { grid-template-columns: 56px 1fr; } .avatar { width:56px; height:56px; } }
+  dl { display:grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 10px 0 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; word-break: break-word; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+// ====== CONFIGURE AQUI (os mesmos valores do arquivo .env do app) ======
+const SUPABASE_URL = 'https://SEU-PROJETO.supabase.co';
+const SUPABASE_ANON_KEY = 'sua-chave-anon-publica';
+// =======================================================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const app = document.getElementById('app');
+const state = { me: null, tab: 'members', churches: [] };
+// Mesmas categorias do app (src/lib/constants.ts)
+const CATS = {"construcao":"Engenharia, Arquitetura e Construção","saude":"Saúde e Bem-Estar","juridico":"Jurídico e Serviços Legais","financas":"Contabilidade, Finanças e Seguros","tecnologia":"Tecnologia e Informática","educacao":"Educação e Treinamentos","design":"Design, Arte e Criatividade","marketing":"Marketing, Publicidade e Comunicação","audiovisual":"Fotografia, Vídeo e Audiovisual","imoveis":"Imóveis e Administração Imobiliária","automotivo":"Automóveis e Serviços Automotivos","beleza":"Beleza, Estética e Cuidados Pessoais","alimentacao":"Alimentação e Gastronomia","eventos":"Eventos, Festas e Cerimonial","domesticos":"Serviços Domésticos e Residenciais","manutencao":"Manutenção e Assistência Técnica","transporte":"Transporte, Logística e Entregas","agro":"Agropecuária, Plantas e Meio Ambiente","pets":"Animais e Serviços Veterinários","comercio":"Lojas, Comércio e Representação","moda":"Moda, Vestuário e Confecções","empresarial":"Administração e Serviços Empresariais","turismo":"Turismo, Viagens e Hospedagem","esportes":"Esportes, Lazer e Atividades Físicas","industria":"Indústria e Produção","seguranca":"Segurança e Monitoramento","energia":"Energia, Sustentabilidade e Instalações","cultura":"Cultura, Música e Entretenimento","grafica":"Gráficas, Impressão e Comunicação Visual","cristaos":"Serviços Cristãos e Ministeriais","familia":"Família, Cuidados e Assistência","outros":"Outros","servicos":"Manutenção e Assistência Técnica"};
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+const digits = (s) => String(s ?? '').replace(/\D/g, '');
+const e164 = (s) => { const d = digits(s); return d.startsWith('55') && d.length >= 12 ? '+' + d : '+55' + d; };
+const fmtPhone = (s) => { let d = digits(s); if (d.startsWith('55') && d.length > 11) d = d.slice(2); return d.length === 11 ? `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}` : d.length === 10 ? `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}` : s; };
+const isSuperUser = () => state.me?.role === 'super_admin';
+const churchName = (id) => state.churches.find((c) => c.id === id)?.name ?? '';
+
+// ---------- Login por celular ----------
+function renderLogin(step = 'phone', phone = '', msg = '') {
+  app.innerHTML = `
+    <div class="login">
+      <img src="../assets/brand-logo.jpg" alt="Talentos do Pai" width="220" style="border-radius:16px" />
+      <h1>Talentos do Pai</h1>
+      <p class="muted" style="margin:0">Painel do administrador</p>
+      <p class="muted">Entre com o mesmo celular que você usa no app.</p>
+      ${step === 'phone'
+        ? `<input id="phone" placeholder="(62) 99999-9999" inputmode="tel" value="${esc(phone)}" />
+           <button id="send">Receber código por SMS</button>`
+        : `<input id="code" placeholder="Código de 6 números" inputmode="numeric" maxlength="6" />
+           <button id="verify">Entrar</button>
+           <button class="secondary" id="back">Trocar número</button>`}
+      <div class="err">${esc(msg)}</div>
+    </div>`;
+  if (step === 'phone') {
+    document.getElementById('send').onclick = async () => {
+      const p = e164(document.getElementById('phone').value);
+      const { error } = await sb.auth.signInWithOtp({ phone: p });
+      error ? renderLogin('phone', p, 'Não foi possível enviar o código.') : renderLogin('code', p);
+    };
+  } else {
+    document.getElementById('verify').onclick = async () => {
+      const token = document.getElementById('code').value.trim();
+      const { error } = await sb.auth.verifyOtp({ phone, token, type: 'sms' });
+      if (error) return renderLogin('code', phone, 'Código inválido ou expirado.');
+      boot();
+    };
+    document.getElementById('back').onclick = () => renderLogin('phone', phone);
+  }
+}
+
+// ---------- Segundo fator (obrigatório para administradores) ----------
+async function renderMfa(enrolled) {
+  const { data: f } = await sb.auth.mfa.listFactors();
+  const factor = (f?.totp ?? []).find((x) => x.status === 'verified');
+  if (!enrolled || !factor) {
+    app.innerHTML = `<div class="login"><h1>Ative o segundo fator</h1><p class="muted">Para administrar, ative primeiro o código do aplicativo autenticador pelo app (Admin › Configurações › Segurança). Depois volte aqui.</p><button class="secondary" id="out">Sair</button></div>`;
+    document.getElementById('out').onclick = async () => { await sb.auth.signOut(); boot(); };
+    return;
+  }
+  app.innerHTML = `<div class="login"><h1>Código do autenticador</h1><p class="muted">Digite os 6 números do seu aplicativo autenticador.</p>
+    <input id="code" inputmode="numeric" maxlength="6" placeholder="123456" /><button id="ok">Confirmar</button><p class="muted" id="msg"></p></div>`;
+  document.getElementById('ok').onclick = async () => {
+    const code = document.getElementById('code').value.replace(/\D/g, '');
+    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+    if (error) { document.getElementById('msg').textContent = 'Código incorreto. Tente de novo.'; return; }
+    boot();
+  };
+}
+
+// ---------- Estrutura ----------
+const PRO_COLS = 'id, user_id, church_id, display_name, photo_path, banner_paths, profession, category, specialty, activities, description, city, instagram, linkedin, website, registration, services, status, updated_at, moderation_note';
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return renderLogin();
+  const { data: me } = await sb.from('members').select('user_id, church_id, full_name, status, role, kind, invited_by, created_at, can_message, perm_approve, perm_moderate, perm_delete, perm_feedback, perm_phone').eq('user_id', session.user.id).maybeSingle();
+  if (!me || me.status !== 'approved' || !['assistant', 'super_admin'].includes(me.role)) {
+    app.innerHTML = `<div class="login"><h1>Sem acesso</h1><p class="muted">Este celular não é administrador do Talentos do Pai. Peça acesso ao administrador geral.</p><button class="secondary" id="out">Sair</button></div>`;
+    document.getElementById('out').onclick = async () => { await sb.auth.signOut(); boot(); };
+    return;
+  }
+  state.me = me;
+  // segundo fator obrigatório: sem o código do autenticador o banco recusa qualquer ação de administração
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== 'aal2') return renderMfa(aal?.nextLevel === 'aal2');
+  const { data: churches } = await sb.from('churches').select('*').order('name');
+  state.churches = churches ?? [];
+  render();
+}
+
+async function counts() {
+  const [m, p, r] = await Promise.all([
+    sb.from('members').select('user_id', { count: 'exact', head: true }).eq('status', 'pending'),
+    sb.from('professionals').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    sb.from('reports').select('id', { count: 'exact', head: true }).eq('status', 'open'),
+  ]);
+  return { members: m.count ?? 0, pros: p.count ?? 0, reports: r.count ?? 0 };
+}
+
+async function render() {
+  const n = await counts();
+  const isSuper = state.me.role === 'super_admin';
+  const tabs = [
+    ['members', 'Membros', n.members],
+    ['pros', 'Perfis para aprovar', n.pros],
+    ['published', 'Perfis publicados', null],
+    ['reports', 'Denúncias', n.reports],
+    ['requests', 'Pedidos de remoção', null],
+  ];
+  app.innerHTML = `
+    <div class="row between">
+      <div><h1>Talentos do Pai</h1><div class="muted">${esc(state.me.full_name)} · ${isSuper ? 'Administrador geral' : 'Administrador auxiliar'}</div></div>
+      <button class="secondary" id="logout">Sair</button>
+    </div>
+    <div class="tabs">${tabs.map(([k, label, c]) => `<button class="tab ${state.tab === k ? 'active' : ''}" data-tab="${k}">${label}${c ? `<span class="badge">${c}</span>` : ''}</button>`).join('')}</div>
+    <div id="content"><div class="empty">Carregando…</div></div>`;
+  document.getElementById('logout').onclick = async () => { await sb.auth.signOut(); boot(); };
+  document.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => { state.tab = b.dataset.tab; render(); }));
+  const content = document.getElementById('content');
+  ({ members: viewMembers, pros: () => viewPros('pending'), published: () => viewPros('published'), reports: viewReports, requests: viewRequests })[state.tab](content);
+}
+
+// ---------- Membros ----------
+async function viewMembers(el) {
+  const { data } = await sb.from('members').select('user_id, church_id, full_name, status, role, kind, invited_by, created_at, can_message, perm_approve, perm_moderate, perm_delete, perm_feedback, perm_phone').order('created_at', { ascending: false });
+  const byId = Object.fromEntries((data ?? []).map((m) => [m.user_id, m.full_name]));
+  const pending = (data ?? []).filter((m) => m.status === 'pending');
+  const others = (data ?? []).filter((m) => m.status !== 'pending');
+  const line = (m) => `
+    <div class="card row between">
+      <div><strong>${esc(m.full_name)}</strong>${m.kind === 'guest' ? ' <span class="pill">convidado</span>' : ''}<div class="muted">${({ pending:'aguardando', approved:'aprovado', rejected:'recusado', suspended:'suspenso' })[m.status]}${m.role !== 'member' ? ' · ' + ({ super_admin: 'administrador geral', assistant: 'administrador auxiliar' })[m.role] : ''}${m.kind === 'guest' ? ' · convidado por ' + esc(byId[m.invited_by] ?? '—') : ''}</div></div>
+      <div class="row">
+        ${(m.status === 'pending' || m.status === 'rejected' || (isSuperUser() && m.status === 'suspended')) ? `<button class="ok" data-m="${m.user_id}" data-s="approved">${m.status === 'suspended' ? 'Reativar' : 'Aprovar'}</button>` : ''}
+        ${m.status === 'pending' ? `<button class="danger" data-m="${m.user_id}" data-s="rejected">Recusar</button>` : ''}
+        ${isSuperUser() && m.status === 'approved' && m.user_id !== state.me.user_id && m.role !== 'super_admin' ? `<button class="danger" data-m="${m.user_id}" data-s="suspended">Suspender</button>` : ''}
+        ${isSuperUser() && m.role === 'assistant' ? `<button class="secondary" data-unadmin="${m.user_id}">Tirar da administração</button>` : ''}
+        ${!isSuperUser() && m.status === 'approved' && m.user_id !== state.me.user_id && m.role !== 'super_admin' ? `<button class="secondary" data-req="${m.user_id}">Pedir remoção</button>` : ''}
+      </div>
+    </div>`;
+  el.innerHTML = `
+    <h3>Aguardando aprovação</h3>${pending.length ? pending.map(line).join('') : '<div class="empty">Nenhum pedido pendente.</div>'}
+    <h3>Todas as pessoas</h3>${others.length ? others.map(line).join('') : '<div class="empty">Nenhum membro ainda.</div>'}`;
+  el.querySelectorAll('[data-unadmin]').forEach((b) => (b.onclick = async () => {
+    if (!confirm('Remover esta pessoa da administração? Ela continua como membro.')) return;
+    await sb.from('members').update({ role: 'member' }).eq('user_id', b.dataset.unadmin);
+    render();
+  }));
+  el.querySelectorAll('[data-req]').forEach((b) => (b.onclick = async () => {
+    const reason = prompt('Motivo do pedido de remoção (o administrador geral vai ler):');
+    if (!reason || reason.trim().length < 3) return;
+    const { error } = await sb.rpc('request_removal', { p_member: b.dataset.req, p_reason: reason.trim() });
+    alert(error ? error.message : 'Pedido enviado ao administrador geral.');
+    render();
+  }));
+  el.querySelectorAll('[data-m]').forEach((b) => (b.onclick = async () => {
+    if (b.dataset.s === 'suspended' && !confirm('Suspender este membro? Ele perde o acesso ao app.')) return;
+    await sb.from('members').update({ status: b.dataset.s }).eq('user_id', b.dataset.m);
+    render();
+  }));
+}
+
+// ---------- Perfis ----------
+async function signed(paths) {
+  const list = paths.filter(Boolean);
+  if (!list.length) return {};
+  const { data } = await sb.storage.from('profiles').createSignedUrls(list, 3600);
+  return Object.fromEntries((data ?? []).filter((d) => d.signedUrl).map((d) => [d.path, d.signedUrl]));
+}
+
+async function viewPros(status, el = document.getElementById('content')) {
+  const { data } = await sb.from('professionals').select(PRO_COLS).eq('status', status).order('updated_at', { ascending: false });
+  const rows = data ?? [];
+  // WhatsApp, telefone e e-mail só pela função (a equipe recebe sem limite)
+  await Promise.all(rows.map(async (p) => { const { data: ct } = await sb.rpc('professional_contacts', { p_id: p.id }); Object.assign(p, ct ?? {}); }));
+  const urls = await signed(rows.flatMap((p) => [p.photo_path, ...(p.banner_paths ?? [])]));
+  if (!rows.length) { el.innerHTML = `<div class="empty">${status === 'pending' ? 'Nenhum perfil esperando aprovação.' : 'Nenhum perfil publicado ainda.'}</div>`; return; }
+  el.innerHTML = rows.map((p) => `
+    <div class="card pro">
+      <img class="avatar" src="${esc(urls[p.photo_path] ?? '')}" alt="" />
+      <div>
+        <div class="row between"><div><strong>${esc(p.display_name)}</strong><div class="muted">${esc(p.profession)} · ${esc(CATS[p.category] ?? p.category)}${p.specialty && p.specialty !== p.profession ? ' › ' + esc(p.specialty) : ''}${p.city ? ' · ' + esc(p.city) : ''}</div></div></div>
+        ${p.banner_paths?.length ? `<div class="banners">${p.banner_paths.map((b) => `<img src="${esc(urls[b] ?? '')}" alt="banner" />`).join('')}</div>` : ''}
+        <div class="chips">${((p.services && p.services.length ? p.services : p.activities) ?? []).map((a) => `<span>${esc(a)}</span>`).join('')}</div>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+        <dl>
+          <dt>WhatsApp</dt><dd>${esc(fmtPhone(p.whatsapp))}</dd>
+          ${p.phone ? `<dt>Telefone</dt><dd>${esc(fmtPhone(p.phone))}</dd>` : ''}
+          <dt>E-mail</dt><dd>${esc(p.email)}</dd>
+          ${p.instagram ? `<dt>Instagram</dt><dd>@${esc(p.instagram)}</dd>` : ''}
+          ${p.linkedin ? `<dt>LinkedIn</dt><dd>${esc(p.linkedin)}</dd>` : ''}
+          ${p.website ? `<dt>Site</dt><dd>${esc(p.website)}</dd>` : ''}
+          ${p.registration ? `<dt>Registro</dt><dd>${esc(p.registration)}</dd>` : ''}
+          
+        </dl>
+        <div class="row" style="margin-top:14px">
+          ${status === 'pending'
+            ? `<button class="ok" data-p="${p.id}" data-s="published">Aprovar e publicar</button><button class="danger" data-p="${p.id}" data-s="rejected">Recusar</button>`
+            : `<button class="danger" data-p="${p.id}" data-s="hidden">Ocultar</button>`}
+        </div>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-p]').forEach((b) => (b.onclick = async () => {
+    let reject_reason = null;
+    if (b.dataset.s === 'rejected') {
+      reject_reason = prompt('Motivo (o membro verá esta mensagem):', 'Foto não mostra o rosto');
+      if (reject_reason === null) return;
+    }
+    if (b.dataset.s === 'hidden' && !confirm('Ocultar este perfil da busca?')) return;
+    await sb.from('professionals').update({ status: b.dataset.s, reject_reason }).eq('id', b.dataset.p);
+    render();
+  }));
+}
+
+// ---------- Denúncias (protocolo, gravidade, decisão registrada) ----------
+const SEV = { critica: 'Grave', alta: 'Alta', normal: 'Normal' };
+async function viewReports(el) {
+  const { data } = await sb.from('reports').select('*, professional:professionals(id, display_name, profession, status)').in('status', ['open', 'in_review']).order('created_at');
+  const order = { critica: 0, alta: 1, normal: 2 };
+  const rows = (data ?? []).sort((a, b) => order[a.severity] - order[b.severity]);
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nenhuma denúncia aberta.</div>'; return; }
+  el.innerHTML = rows.map((r) => `
+    <div class="card">
+      <strong>${esc(r.professional?.display_name ?? (r.reporter_name ? 'Denúncia pelo site' : 'Perfil removido'))}</strong>
+      <span class="badge">${esc(SEV[r.severity] ?? '')}</span> <span class="muted">· ${esc(r.protocol ?? '')}</span>
+      <p>Motivo: ${esc(r.category)}${r.details ? ' — ' + esc(r.details) : ''}</p>
+      ${r.reporter_name ? `<p class="muted">De: ${esc(r.reporter_name)} · ${esc(r.reporter_contact ?? '')}${r.target_link ? ' · ' + esc(r.target_link) : ''}</p>` : ''}
+      ${r.auto_hidden ? '<p class="muted">Saiu do ar na hora (denúncia grave), até a decisão.</p>' : ''}
+      <div class="muted">${new Date(r.created_at).toLocaleString('pt-BR')}</div>
+      <div class="row" style="margin-top:12px">
+        <button class="danger" data-r="${r.id}" data-d="hide">Tirar do ar</button>
+        <button class="secondary" data-r="${r.id}" data-d="dismiss">Improcedente</button>
+        <button class="secondary" data-r="${r.id}" data-d="dismiss_fraud">Denúncia falsa</button>
+      </div>
+    </div>`).join('');
+  el.querySelectorAll('[data-r]').forEach((b) => (b.onclick = async () => {
+    const note = prompt('Motivo da decisão (fica no histórico):', '');
+    if (note === null) return;
+    const { error } = await sb.rpc('decide_report', { p_id: b.dataset.r, p_decision: b.dataset.d, p_note: note });
+    if (error) alert(error.message);
+    render();
+  }));
+}
+
+// ---------- Pedidos de remoção ----------
+async function viewRequests(el) {
+  const [{ data }, { data: mem }] = await Promise.all([
+    sb.from('removal_requests').select('*').order('created_at', { ascending: false }),
+    sb.from('members').select('user_id, full_name'),
+  ]);
+  const nm = Object.fromEntries((mem ?? []).map((m) => [m.user_id, m.full_name]));
+  const rows = data ?? [];
+  if (!rows.length) { el.innerHTML = '<div class="empty">Nenhum pedido de remoção.</div>'; return; }
+  el.innerHTML = rows.map((q) => `
+    <div class="card">
+      <div class="row between"><strong>${esc(nm[q.member_id] ?? '—')}</strong><span class="pill">${q.kind === 'exclusao_conta' ? 'exclusão da conta · ' : ''}${({ pending: 'em análise', approved: q.kind === 'exclusao_conta' ? 'excluída' : 'aprovado · suspenso', denied: 'negado' })[q.status]}</span></div>
+      <p>${esc(q.reason)}</p>
+      <div class="muted">Pedido por ${esc(nm[q.requested_by] ?? '—')} · ${new Date(q.created_at).toLocaleString('pt-BR')}${q.due_at && q.status === 'pending' ? ' · prazo ' + new Date(q.due_at).toLocaleDateString('pt-BR') : ''}${q.decision_note ? ' · ' + esc(q.decision_note) : ''}</div>
+      ${isSuperUser() && q.status === 'pending' ? `<div class="row" style="margin-top:12px"><button class="secondary" data-dec="${q.id}" data-ok="0">Negar</button><button class="danger" data-dec="${q.id}" data-ok="1">${q.kind === 'exclusao_conta' ? 'Excluir conta' : 'Aprovar e suspender'}</button></div>` : ''}
+    </div>`).join('');
+  el.querySelectorAll('[data-dec]').forEach((b) => (b.onclick = async () => {
+    const note = prompt('Observação (opcional):') ?? '';
+    const { error } = await sb.rpc('decide_removal', { p_id: b.dataset.dec, p_approve: b.dataset.ok === '1', p_note: note });
+    if (error) alert(error.message);
+    render();
+  }));
+}
+
+boot();
+</script>
+</body>
+</html>

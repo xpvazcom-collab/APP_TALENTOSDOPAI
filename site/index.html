@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>Talentos do Pai</title>
+  <meta property="og:title" content="Talentos do Pai" />
+  <meta property="og:description" content="Conectando talentos, gerando oportunidades e transformando vidas. Baixe o app." />
+  <meta property="og:image" content="https://talentosdopai.netlify.app/logo.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilo.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <main>
+    <img class="logo" src="logo.jpg" alt="Talentos do Pai" />
+    <h1>Talentos do Pai</h1>
+    <p>Conectando talentos, gerando oportunidades e transformando vidas.</p>
+    <div class="card">
+      <div class="passo"><span class="num">1</span><p>Baixe o app</p></div>
+      <a class="btn prim" id="ios" href="#">Baixar na App Store</a>
+      <a class="btn prim" id="android" href="#">Baixar no Google Play</a>
+      <div class="passo"><span class="num">2</span><p>Entre com o seu celular</p></div>
+      <div class="passo"><span class="num">3</span><p>Toque em <b>Quero fazer parte!</b> ou, se recebeu um convite, em <b>Recebi um convite</b></p></div>
+    </div>
+    <p class="verso">“Cada um exerça o dom que recebeu para servir aos outros.” 1 Pedro 4:10</p>
+  </main>
+  <footer id="rodape"></footer>
+  <script src="rodape.js"></script>
+  <script>
+    (function () {
+      var cfg = window.TDP || {};
+      var ua = navigator.userAgent || '';
+      var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var ios = document.getElementById('ios'), android = document.getElementById('android');
+      ios.href = cfg.appStore; android.href = cfg.playStore;
+      if (isIOS) android.classList.add('oculto');
+      if (isAndroid) ios.classList.add('oculto');
+    })();
+  </script>
+</body>
+</html>
