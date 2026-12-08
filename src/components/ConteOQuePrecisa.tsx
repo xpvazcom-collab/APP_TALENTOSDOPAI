@@ -145,7 +145,7 @@ export function ConteOQuePrecisa({
         {resultado && resultado.sugestoes.length > 0 && (
           <View style={{ gap: space(1) }}>
             <Text style={[type.body, { color: c.text, fontFamily: font.semibold }]}>
-              Você precisa de{resultado.sugestoes.length > 1 ? ' um destes' : ''}
+              {resultado.sugestoes.length > 1 ? 'Estes profissionais resolvem isso' : 'Quem resolve isso'}
               {resultado.cidade ? ` em ${resultado.cidade}` : ''}:
             </Text>
             {resultado.sugestoes.map((s) => {
