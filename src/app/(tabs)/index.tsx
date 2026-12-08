@@ -10,6 +10,7 @@ import { VerseCard } from '../../components/VerseCard';
 import { useUnreadAnnouncements } from '../../lib/announcements';
 import { useAuth } from '../../lib/auth';
 import { CATEGORIES, categoryLabel, SPECIALTIES } from '../../lib/constants';
+import { ConteOQuePrecisa } from '../../components/ConteOQuePrecisa';
 import { AVAILABILITY, categoryKey, matchesQuery, norm, PERSON_TYPES, searchText, SERVICE_MODES, servicesOf, suggest } from '../../lib/taxonomy';
 import { signedUrls } from '../../lib/images';
 import { supabase, type Professional } from '../../lib/supabase';
@@ -59,6 +60,7 @@ export default function Search() {
   const [onlyDiscount, setOnlyDiscount] = useState(false);
   const [sortBy, setSortBy] = useState<SortKey>('name');
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [conteOpen, setConteOpen] = useState(false);
 
   const [rows, setRows] = useState<Row[]>([]);
   const [photos, setPhotos] = useState<Record<string, string>>({});
@@ -287,6 +289,28 @@ export default function Search() {
           )}
         </Pressable>
       </View>
+
+      <Pressable
+        onPress={() => setConteOpen(true)}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.suggestion, { borderColor: c.accent, backgroundColor: pressed ? c.surface : c.accentSoft }]}
+      >
+        <Ionicons name="chatbubble-ellipses-outline" size={18} color={c.accent} />
+        <Text style={[type.body, { color: c.text, fontSize: 15, flex: 1 }]} numberOfLines={2}>
+          Não sabe o nome do profissional? <Text style={{ color: c.accent, fontWeight: '700' }}>Conte o que você precisa</Text>
+        </Text>
+        <Ionicons name="mic-outline" size={18} color={c.accent} />
+      </Pressable>
+      <ConteOQuePrecisa
+        visible={conteOpen}
+        onClose={() => setConteOpen(false)}
+        cidades={[...new Set(rows.map((r) => r.city ?? '').filter(Boolean))]}
+        quantos={(cat, prof, cid) => rows.filter((r) => r.category === cat && same(specialtyOf(r), prof) && (!cid || same(r.city, cid))).length}
+        onEscolher={(cat, prof, cid) => {
+          pickSuggestion(cat, prof);
+          if (cid) setCity(cid);
+        }}
+      />
 
       {suggestions.length > 0 && (
         <View style={{ gap: 6 }}>
