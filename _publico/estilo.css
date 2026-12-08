@@ -1,0 +1,42 @@
+:root { --verde: #2E5B3F; --verde-esc: #1F3A2A; --dourado: #D4AF7A; --dourado-txt: #8A6A35; --creme: #F8F4E9; --bege: #E8DCC6; --texto: #1F2A22; --suave: #5F6B62; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--creme); color: var(--texto); font-family: 'Montserrat', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 440px; margin: 0 auto; padding: 32px 20px 48px; display: flex; flex-direction: column; gap: 20px; }
+.logo { width: 120px; height: 120px; border-radius: 28px; align-self: center; box-shadow: 0 8px 24px rgba(31, 58, 42, .18); }
+h1 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 30px; line-height: 1.15; margin: 0; text-align: center; color: var(--verde-esc); }
+p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--suave); text-align: center; }
+.verso { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 15px; color: var(--dourado-txt); }
+.card { background: #FFFDF8; border: 1px solid var(--bege); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.passo { display: flex; gap: 12px; align-items: flex-start; text-align: left; }
+.num { flex: none; width: 28px; height: 28px; border-radius: 14px; background: var(--verde); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+.passo p { text-align: left; color: var(--texto); }
+.codigo { font-family: 'Montserrat', monospace; font-size: 34px; font-weight: 700; letter-spacing: 3px; text-align: center; color: var(--verde-esc); background: var(--creme); border: 2px dashed var(--dourado); border-radius: 14px; padding: 14px; }
+a.btn, button.btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; border-radius: 14px; border: 0; font: 600 17px 'Montserrat', sans-serif; text-decoration: none; cursor: pointer; width: 100%; }
+.prim { background: var(--verde); color: #fff; }
+.sec { background: var(--bege); color: var(--verde-esc); }
+.fino { background: transparent; color: var(--verde); text-decoration: underline; min-height: 40px; }
+.oculto { display: none !important; }
+small { display: block; text-align: center; color: var(--suave); font-size: 13px; line-height: 1.5; }
+.logo.pequeno { width: 72px; height: 72px; border-radius: 18px; }
+main.texto { max-width: 680px; gap: 12px; }
+main.texto p { text-align: left; color: var(--texto); font-size: 15.5px; }
+main.texto h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; font-size: 20px; margin: 16px 0 0; color: var(--verde-esc); }
+footer { max-width: 680px; margin: 0 auto; padding: 8px 20px 40px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--bege); }
+footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; padding-top: 16px; }
+footer a { color: var(--verde); font-size: 14px; font-weight: 600; text-decoration: none; }
+footer p { font-size: 13px; }
+.selo { display: inline-flex; align-self: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #EAF2EC; color: var(--verde-esc); font-weight: 600; }
+.valores { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.valores button { min-height: 46px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--bege); background: #FFFDF8; font: 600 16px 'Montserrat', sans-serif; color: var(--verde-esc); cursor: pointer; }
+.valores button.on { background: var(--verde); border-color: var(--verde); color: #fff; }
+input.campo { min-height: 50px; border-radius: 12px; border: 1.5px solid var(--bege); padding: 0 14px; font: 500 17px 'Montserrat', sans-serif; width: 100%; background: #fff; }
+
+/* cláusulas que limitam direitos, em destaque (art. 54, § 4º, do CDC) */
+main.texto section.destaque { background: #f4efe0; border-left: 4px solid var(--verde-esc); border-radius: 10px; padding: 4px 16px 10px; }
+main.texto section.destaque p { font-weight: 600; }
+main.texto .aviso-destaque { font-size: 13px; color: var(--verde-esc); margin: 0; }
+main.texto .pequeno { font-size: 13px; opacity: .8; }
+form.form { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+form.form label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; text-align: left; }
+form.form input, form.form select, form.form textarea { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #d8cfb8; background: #fff; width: 100%; box-sizing: border-box; }
+form.form button { font: inherit; font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 0; background: var(--verde-esc); color: #fff; cursor: pointer; }
